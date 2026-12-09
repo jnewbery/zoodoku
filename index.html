@@ -129,7 +129,7 @@ body:not(.vs) #score,body:not(.vs) #bLeave,body:not(.vs) #bAgain{display:none}
 <div id="vs" hidden><div class="card" role="dialog" aria-labelledby="vsT">
   <h2 id="vsT">Race a friend</h2>
   <div id="vsMenu" class="fold">
-    <ul><li>You both get the same board and play at the same time, on two devices.</li>
+    <ul><li>You both get the same board and play at the same time, on two devices <b>on the same Wi-Fi</b>.</li>
       <li><b>Double-tap</b> an animal before your friend does to score it. It then appears on their board too.</li>
       <li>Only one life: double-tap an empty tile and you lose straight away.</li>
       <li>First to more than half the animals wins. If the score ends level, whoever found the last animal wins.</li></ul>
@@ -140,7 +140,7 @@ body:not(.vs) #score,body:not(.vs) #bLeave,body:not(.vs) #bAgain{display:none}
     <div class="btns"><input id="vsCode" class="codeIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" placeholder="CODE" aria-label="Game code"><button id="vsJoin" type="button">Join</button></div>
   </div>
   <div id="vsHost" class="fold" hidden>
-    <p>Your friend can scan this, open the link, or type the code under “Join a game”.</p>
+    <p>Your friend can scan this, open the link, or type the code under “Join a game”. They need to be on the same Wi-Fi as you.</p>
     <div class="share"><span id="vsQr" class="qr"></span>
       <div><div class="code" id="vsCodeOut" aria-label="Game code">·····</div>
         <a id="vsLink" href="#" target="_blank" rel="noopener"></a>
@@ -632,6 +632,9 @@ const vsHash=()=>{const m=/^#vs-([a-z0-9]{5})$/i.exec(location.hash||'');return 
 const vsUrl=c=>(/^https?:$/.test(location.protocol)?location.origin+location.pathname:SHARE)+'#vs-'+c;
 /* true once a round has started; while the host is still waiting in the lobby the solo game is untouched */
 function vsLive(){return !!V&&V.phase!=='lobby'}
+/* PeerJS's built-in relay (TURN) servers are gone, so give it just a STUN server: devices on the same network connect directly.
+   Playing across networks (e.g. Wi-Fi to 5G) would need a TURN relay added here. */
+const PEER_OPTS={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}};
 const vsTierPick=()=>TIERS[store.vsTier]?store.vsTier:1;
 const vsWin=()=>Math.floor(N/2)+1; /* more than half: 5 of 8 or 9, 6 of 10 or 11 */
 const vsErr=t=>t==='browser-incompatible'?'This browser can’t play 2-player games. Try an up-to-date Chrome, Safari or Firefox.'
@@ -668,7 +671,7 @@ function vsHost(){vsTeardown();const v={role:'host',tier:vsTierPick(),round:0,me
   vsCard('host','Setting up…');
   lib(...LIB_PEER).then(()=>{if(V===v)vsOpen(v)},()=>{if(V===v)vsFail('Couldn’t load the 2-player code. Check your connection and try again.')})}
 function vsOpen(v){v.code=Array.from({length:5},()=>CODE_ABC[(Math.random()*CODE_ABC.length)|0]).join('');
-  const url=vsUrl(v.code),p=new Peer(VS_ID+v.code.toLowerCase(),{debug:0});v.peer=p;
+  const url=vsUrl(v.code),p=new Peer(VS_ID+v.code.toLowerCase(),PEER_OPTS);v.peer=p;
   p.on('open',()=>{if(V!==v||v.peer!==p)return;$('vsCodeOut').textContent=v.code;const a=$('vsLink');a.href=url;a.textContent=url.replace(/^https?:\/\//,'');
     vsCard('host','Waiting for your friend to join…');
     lib(...LIB_QR).then(()=>{if(V===v&&v.phase==='lobby')$('vsQr').innerHTML=qrSvg(url)},()=>{})});
@@ -685,8 +688,8 @@ function vsJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'
   if(code.length!==5){vsCard('menu','A game code is 5 letters and numbers.',true);return}
   vsTeardown();const v={role:'guest',code,round:0,me:0,them:0,phase:'lobby',pending:new Set()};V=v;
   vsCard('join','Joining game '+code+'…');
-  v.to=setTimeout(()=>{if(V===v&&!(v.conn&&v.conn.open))vsFail('Couldn’t reach game '+code+'. If the code is right, your network may be blocking direct connections: try mobile data or another Wi-Fi.')},20000);
-  lib(...LIB_PEER).then(()=>{if(V!==v)return;const p=new Peer({debug:0});v.peer=p;
+  v.to=setTimeout(()=>{if(V===v&&!(v.conn&&v.conn.open))vsFail('Couldn’t reach game '+code+'. Both devices need to be on the same Wi-Fi: check yours, and turn off mobile data if your phone is using it.')},20000);
+  lib(...LIB_PEER).then(()=>{if(V!==v)return;const p=new Peer(PEER_OPTS);v.peer=p;
     p.on('open',()=>{if(V===v&&!v.conn)vsAttach(v,p.connect(VS_ID+code.toLowerCase(),{reliable:true}))});
     p.on('error',e=>{if(V!==v)return;const t=e&&e.type;
       if(t==='peer-unavailable')vsFail('No game found with code '+code+'. Check the code, or ask your friend to create a new game.');

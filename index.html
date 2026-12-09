@@ -23,12 +23,12 @@
 /* Layout: one-screen game. A wooden zoo sign for a header, a full-bleed board (the enclosures) that takes all spare height, a thumb-reach action row. */
 :root{
   --bg:#cfe3b4; --bg2:#eef3d6; --ink:#33240f; --muted:#5f5238; --panel:#fff9e9; --line:#cdb98a; --accent:#2e8b4a; --on-accent:#ffffff; --veil:rgba(207,227,180,.88);
-  --wood:#8b5a2b; --wood2:#a9733d; --wood-ink:#fff4d6; --sun:#ffd34d; --print:rgba(60,90,30,.11); --heart:#d62839;
+  --wood:#8b5a2b; --wood2:#a9733d; --wood-ink:#fff4d6; --sun:#ffd34d; --print:rgba(60,90,30,.11); --heart:#d62839; --me:#2e8b4a; --them:#d4572a;
   --display:"Fredoka","Nunito","Trebuchet MS",system-ui,sans-serif;
   --body:"Nunito","Segoe UI",system-ui,sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#13231a;--bg2:#1f3a29;--ink:#f5efd9;--muted:#b9b596;--panel:#263a2b;--line:#48614a;--accent:#63c574;--on-accent:#0e2412;--veil:rgba(19,35,26,.9);--wood:#6f4722;--wood2:#8a5c30;--wood-ink:#fff4d6;--sun:#ffd34d;--print:rgba(170,210,140,.07);--heart:#ff6b7a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#13231a;--bg2:#1f3a29;--ink:#f5efd9;--muted:#b9b596;--panel:#263a2b;--line:#48614a;--accent:#63c574;--on-accent:#0e2412;--veil:rgba(19,35,26,.9);--wood:#6f4722;--wood2:#8a5c30;--wood-ink:#fff4d6;--sun:#ffd34d;--print:rgba(170,210,140,.07);--heart:#ff6b7a;color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#13231a;--bg2:#1f3a29;--ink:#f5efd9;--muted:#b9b596;--panel:#263a2b;--line:#48614a;--accent:#63c574;--on-accent:#0e2412;--veil:rgba(19,35,26,.9);--wood:#6f4722;--wood2:#8a5c30;--wood-ink:#fff4d6;--sun:#ffd34d;--print:rgba(170,210,140,.07);--heart:#ff6b7a;--me:#63c574;--them:#ff8f5e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13231a;--bg2:#1f3a29;--ink:#f5efd9;--muted:#b9b596;--panel:#263a2b;--line:#48614a;--accent:#63c574;--on-accent:#0e2412;--veil:rgba(19,35,26,.9);--wood:#6f4722;--wood2:#8a5c30;--wood-ink:#fff4d6;--sun:#ffd34d;--print:rgba(170,210,140,.07);--heart:#ff6b7a;--me:#63c574;--them:#ff8f5e;color-scheme:dark}
 html,body{height:100%}
 body{background:radial-gradient(120% 80% at 50% 45%,var(--bg2),var(--bg));color:var(--ink);font:500 15px/1.4 var(--body);display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #deco{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--print);
@@ -59,7 +59,7 @@ main{flex:1;min-height:0}
 #status.big{color:var(--ink);font:600 18px/1.25 var(--display)}
 footer .in{padding-block:4px 12px;display:flex;gap:8px}
 footer button{flex:1;min-width:0}
-#help{position:fixed;inset:0;background:var(--veil);display:flex;padding:16px;z-index:5;overflow:auto;-webkit-user-select:text;user-select:text;box-sizing:border-box}
+#help,#vs{position:fixed;inset:0;background:var(--veil);display:flex;padding:16px;z-index:5;overflow:auto;-webkit-user-select:text;user-select:text;box-sizing:border-box}
 .card{background:var(--panel);border:1.5px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:18px;max-width:420px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:11px;margin:auto}
 .card h2{font:600 22px/1.1 var(--display);margin:0}
 .card h3{font:600 15px/1.1 var(--display);margin:6px 0 0;color:var(--accent);letter-spacing:.03em;text-transform:uppercase}
@@ -73,6 +73,18 @@ footer button{flex:1;min-width:0}
 .card p{margin:0;color:var(--muted)}
 .share{display:flex;gap:12px;align-items:center}.share svg{width:112px;height:112px;flex:none;border-radius:8px}.share>div{min-width:0;flex:1;display:flex;flex-direction:column;gap:8px}.share a{color:var(--accent);font-weight:700;font-size:13px;overflow-wrap:anywhere}.share p{font-size:14px}.share button{padding-inline:6px}
 .btns{display:flex;gap:8px}.btns button{flex:1;min-width:0}
+button:disabled{opacity:.45;cursor:default}button:disabled:active{transform:none;border-bottom-width:3.5px}
+/* 2-player race: the header shows the score instead of lives, the footer swaps Hint/Restart/New for Leave/Rematch */
+#score{display:flex;gap:5px;align-items:baseline}#score .me b{color:var(--me)}#score .them b{color:var(--them)}
+.vs #tiers,.vs #lives,.vs #foundBox,.vs #num,.vs #bHint,.vs #bRestart,.vs #bNew,.vs #vsEntry{display:none}
+body:not(.vs) #score,body:not(.vs) #bLeave,body:not(.vs) #bAgain{display:none}
+#vsTier{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#vsTier button small{display:block;font-weight:500;font-size:12px;opacity:.85;margin-top:3px}
+.card input.codeIn{width:auto;height:auto;flex:1;min-width:0;font:600 20px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;padding:9px 10px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg2);color:var(--ink);box-sizing:border-box}
+.card input.codeIn::placeholder{color:var(--muted);opacity:.6}
+.code{font:600 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--ink)}
+.qr{flex:none;display:block;width:112px;height:112px}.qr:empty{display:none}
+.card p.err{color:var(--heart);font-weight:700}
 .card textarea{font:12px/1.3 ui-monospace,Menlo,monospace;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--ink);padding:8px;resize:none}
 @media (max-height:620px){header .in{padding-block:6px 2px;gap:6px}h1{padding:5px 14px 6px}.tiers button{padding:5px 4px 4px}#status{min-height:2.5em;font-size:13px;padding-block:2px}#status.big{font-size:16px}footer .in{padding-block:2px 8px}footer button{padding:8px 8px 7px}}
 </style>
@@ -81,7 +93,7 @@ footer button{flex:1;min-width:0}
 <div id="deco"></div>
 <header><div class="in">
   <div class="row"><h1>Zoo<span>Doku</span></h1>
-    <div class="stats"><span id="lives" role="img" aria-label="3 lives left"><i>&#9829;&#xFE0E;</i><i>&#9829;&#xFE0E;</i><i>&#9829;&#xFE0E;</i></span><span><b id="found">0</b>/<span id="of">11</span></span><span id="time">0:00</span><span id="num"></span></div></div>
+    <div class="stats"><span id="lives" role="img" aria-label="3 lives left"><i>&#9829;&#xFE0E;</i><i>&#9829;&#xFE0E;</i><i>&#9829;&#xFE0E;</i></span><span id="score" role="img" aria-label="You 0, your friend 0"><span class="me">You <b id="sMe">0</b></span>·<span class="them"><b id="sThem">0</b> Friend</span></span><span id="foundBox"><b id="found">0</b>/<span id="of">11</span></span><span id="time">0:00</span><span id="num"></span></div></div>
   <div class="tiers" id="tiers" role="group" aria-label="Difficulty"></div>
 </div></header>
 <main id="stage"><canvas id="c" aria-label="ZooDoku board"></canvas>
@@ -89,10 +101,11 @@ footer button{flex:1;min-width:0}
 <p id="status" class="in" aria-live="polite">Tap to mark ✕. Double-tap to reveal an animal. Drag to mark several.</p>
 <footer><div class="in">
   <button id="bHint" type="button">Hint</button><button id="bRestart" type="button">Restart</button>
-  <button id="bNew" type="button">New</button><button id="bHelp" type="button">Settings</button>
+  <button id="bNew" type="button">New</button><button id="bLeave" type="button">Leave</button><button id="bAgain" type="button" disabled>Rematch</button><button id="bHelp" type="button">Settings</button>
 </div></footer>
 <div id="help" hidden><div class="card" role="dialog" aria-labelledby="helpT">
   <h2 id="helpT">Settings</h2>
+  <button id="vsEntry" type="button">Race a friend · 2 players</button>
   <label for="optSound"><input type="checkbox" id="optSound"><span>Sound<small>Each animal makes its noise when you find it</small></span></label>
   <details id="howto"><summary>How to play</summary>
   <ul><li>Find every animal: exactly one in each row, each column and each colour.</li>
@@ -112,6 +125,29 @@ footer button{flex:1;min-width:0}
   <div class="btns"><button id="bCopy" type="button">Copy log</button><button id="bClear" type="button">Clear log</button></div>
   <textarea id="logOut" rows="4" readonly hidden aria-label="Play log text"></textarea></div></details>
   <button id="bClose" type="button" class="primary">Play</button>
+</div></div>
+<div id="vs" hidden><div class="card" role="dialog" aria-labelledby="vsT">
+  <h2 id="vsT">Race a friend</h2>
+  <div id="vsMenu" class="fold">
+    <ul><li>You both get the same board and play at the same time, on two devices.</li>
+      <li><b>Double-tap</b> an animal before your friend does to score it. It then appears on their board too.</li>
+      <li>Only one life: double-tap an empty tile and you lose straight away.</li>
+      <li>First to more than half the animals wins. If the score ends level, whoever found the last animal wins.</li></ul>
+    <h3>New game</h3>
+    <div class="btns" id="vsTier" role="group" aria-label="Board size"><button type="button" data-t="0">Cub<small>8 animals · first to 5</small></button><button type="button" data-t="1">Keeper<small>9 animals · first to 5</small></button><button type="button" data-t="2">Ranger<small>10 animals · first to 6</small></button><button type="button" data-t="3">Zoologist<small>11 animals · first to 6</small></button></div>
+    <button id="vsCreate" type="button" class="primary">Create game</button>
+    <h3>Join a game</h3>
+    <div class="btns"><input id="vsCode" class="codeIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" placeholder="CODE" aria-label="Game code"><button id="vsJoin" type="button">Join</button></div>
+  </div>
+  <div id="vsHost" class="fold" hidden>
+    <p>Your friend can scan this, open the link, or type the code under “Join a game”.</p>
+    <div class="share"><span id="vsQr" class="qr"></span>
+      <div><div class="code" id="vsCodeOut" aria-label="Game code">·····</div>
+        <a id="vsLink" href="#" target="_blank" rel="noopener"></a>
+        <div class="btns"><button id="vsShare" type="button">Share</button><button id="vsCopy" type="button">Copy link</button></div></div></div>
+  </div>
+  <p id="vsMsg" aria-live="polite" hidden></p>
+  <button id="vsCancel" type="button">Close</button>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -249,6 +285,7 @@ const PAL=[0xe5484d,0xf58a1f,0xf7d038,0xa3d93a,0x1f9d55,0x35c9d6,0x2f6fde,0x9a55
 const CNAME=['red','orange','yellow','lime','green','cyan','blue','purple','pink','brown','white'];
 const HELP='Tap to mark ✕. Double-tap to reveal an animal. Drag to mark several.';
 let S=null,tiles=[],rings=[],confetti=[],genToken=0,busy=true,shake=0,T=0;
+let V=null; /* the 2-player session, or null when playing alone */
 
 /* --- three.js scene --- */
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -273,6 +310,10 @@ const xMat=flat(tex(g=>{g.lineCap='round';for(const[c,w]of[['rgba(255,255,255,.7
 const xBadMat=flat(tex(g=>{g.lineCap='round';for(const[c,w]of[['rgba(255,255,255,.75)',26],['rgba(214,40,40,1)',15]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(38,38);g.lineTo(90,90);g.moveTo(90,38);g.lineTo(38,90);g.stroke()}}));
 const dotMat=flat(tex(g=>{g.fillStyle='rgba(38,28,60,.42)';g.beginPath();g.arc(64,64,11,0,7);g.fill()}));
 const ringMat=flat(tex(g=>{g.strokeStyle='#fff';g.lineWidth=12;g.beginPath();g.arc(64,64,50,0,7);g.stroke();g.strokeStyle='rgba(38,28,60,.9)';g.lineWidth=4;g.beginPath();g.arc(64,64,58,0,7);g.stroke()}));
+/* 2-player: a ring under each animal shows who found it */
+const badgeTex=col=>tex(g=>{g.strokeStyle='#fff';g.lineWidth=22;g.beginPath();g.arc(64,64,49,0,7);g.stroke();g.strokeStyle=col;g.lineWidth=13;g.beginPath();g.arc(64,64,49,0,7);g.stroke();
+  g.strokeStyle='rgba(38,28,60,.9)';g.lineWidth=3;for(const r of[60,38]){g.beginPath();g.arc(64,64,r,0,7);g.stroke()}});
+const meMat=flat(badgeTex('#2e9d4f')),themMat=flat(badgeTex('#e3602d'));
 const topM=PAL.map(c=>new THREE.MeshLambertMaterial({color:c,map:topTex}));
 const sideM=PAL.map(c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).multiplyScalar(.62)}));
 const holeM=new THREE.MeshLambertMaterial({color:0x2a2233});
@@ -433,6 +474,7 @@ const LOUD=[2.0,1.15,0.8,0.93,4.6,0.73,1.67,1.01,1.23,0.76,2.42,1.56,1.08,0.86,0
 const play=(list,vol)=>{const a=audio();if(!a)return;const g=a.createGain();g.gain.value=vol||1;g.connect(master);for(const o of list)note(a,g,a.currentTime+.02,o)};
 const sfx={oops:()=>play([{src:'saw',f:[260,150],d:.22,fm:[[[700,450],2,2]],v:.5}]),tick:()=>play([{src:'sine',f:[880,760],d:.05,v:.12,env:[0,1,0]}]),voice:a=>play(VOICES[a],LOUD[a]),
   lose:()=>play([{src:'saw',f:[300,180,90],d:.5,fm:[[[700,400],2,2]],v:.6},{src:'square',f:[310,170,80],d:.5,fm:[[[900,500],2,1]],v:.3}]),
+  beep:()=>play([{src:'tri',f:[660,660],d:.12,v:.3,env:[0,1,.5,0]}]),go:()=>play([{src:'tri',f:[990,990],d:.3,v:.34,env:[0,1,.7,0]}]),
   win:()=>play([523,659,784,1047,1319].map((f,i)=>({src:'tri',f:[f,f],d:.3,v:.3,env:[0,1,.6,0],at:i*.11})))};
 
 /* --- analytics: game events go on the data layer; they are only sent anywhere if a Tag Manager container is on the page --- */
@@ -460,7 +502,7 @@ function elapsed(){return S?S.elapsed+(S.t0?(performance.now()-S.t0)/1000:0):0}
 function say(t,big){statusEl.textContent=t;statusEl.classList.toggle('big',!!big)}
 function hashFor(p){return '#'+TIERS[p.tier].id+'-'+p.seed}
 function parseHash(){const m=/^#([a-z]+)-(\d{1,7})(-free)?$/.exec(location.hash||'');if(!m)return null;const t=TIERS.findIndex(x=>x.id===m[1]);return t<0?null:{tier:t,seed:+m[2],nt:true}}
-function hud(){if(!S)return;$('found').textContent=S.found;$('of').textContent=N;$('time').textContent=fmt(elapsed());$('num').textContent='#'+S.seed;
+function hud(){if(V)vsHud();if(!S)return;$('found').textContent=S.found;$('of').textContent=N;$('time').textContent=fmt(elapsed());$('num').textContent='#'+S.seed;
   const lv=$('lives');lv.setAttribute('aria-label',S.lives+(S.lives===1?' life':' lives')+' left');[...lv.children].forEach((h,k)=>h.classList.toggle('gone',k>=S.lives));
   [...$('tiers').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===S.tier));
   $('bNew').classList.toggle('primary',S.won);$('bRestart').classList.toggle('primary',S.lost)}
@@ -491,15 +533,16 @@ function build(p,restore){
   if(restore&&restore.seed===p.seed&&restore.tier===p.tier&&restore.cats){
     restore.cats.forEach((v,i)=>{if(v&&p.sol[i])reveal(i,true)});restore.marks.forEach((v,i)=>{if(v&&!S.cats[i])setMark(i,v)});S.elapsed=restore.elapsed||0;
     if(restore.miss){S.lives=restore.lives||3;restore.miss.forEach((v,i)=>{if(v&&!p.sol[i]){S.miss[i]=1;setMark(i,1);tiles[i].userData.mark.material=xBadMat}})}}
-  if(!restore)track('puzzle_start',gameInfo());logStart();busy=false;$('loading').hidden=true;say(HELP);hud();fit();
-  try{if(location.hash!==hashFor(S))location.hash=hashFor(S)}catch(e){}
+  if(!vsLive()){if(!restore)track('puzzle_start',gameInfo());logStart()}busy=false;$('loading').hidden=true;say(vsLive()?'':HELP);hud();fit();
+  if(!vsLive())try{if(location.hash!==hashFor(S))location.hash=hashFor(S)}catch(e){}
 }
-function newGame(seed,tier,nt,restore){nt=true;const tok=++genToken;busy=true;$('loading').hidden=false;$('loadsub').textContent='Hiding '+TIERS[tier].n+' animals and checking it solves by pure logic';
-  store.tier=tier;save();
-  const g=new Gen(seed,tier,nt);
+function loading(t,sub){$('loading').firstChild.textContent=t;$('loadsub').textContent=sub;$('loading').hidden=false}
+function generate(seed,tier,done){const tok=++genToken;busy=true;loading('Designing a puzzle…','Hiding '+TIERS[tier].n+' animals and checking it solves by pure logic');
+  const g=new Gen(seed,tier,true);
   (function run(){if(tok!==genToken)return;const end=performance.now()+14;let r=null;
     while(performance.now()<end&&!(r=g.tick()));
-    if(r)build({seed,tier,nt,reg:r.reg,sol:r.sol,lv:r.lv.slice(1)},restore);else setTimeout(run,0)})()}
+    if(r)done({seed,tier,nt:true,reg:r.reg,sol:r.sol,lv:r.lv.slice(1)});else setTimeout(run,0)})()}
+function newGame(seed,tier,nt,restore){store.tier=tier;save();generate(seed,tier,p=>build(p,restore))}
 const rndSeed=()=>1+((Math.random()*99999)|0);
 
 function reveal(i,silent){const lvl=silent?0:nextLevel(),was=silent?0:forced(i);
@@ -509,19 +552,22 @@ function reveal(i,silent){const lvl=silent?0:nextLevel(),was=silent?0:forced(i);
   if(!S.sol[i]){S.lives=0;log('miss',i,lvl,0);S.lost=true;if(S.t0){S.elapsed=elapsed();S.t0=0}
     const t=tiles[i];t.material=[holeM,holeM,holeM,holeM,holeM,holeM];t.userData.lift=-.35;t.userData.mark.visible=false;shake=reduce?0:.5;
     sfx.lose();say('Nothing there, and no lives left. Game over.',true);hud();track('puzzle_end',Object.assign(gameInfo(),{result:'lost',animals_found:S.found,seconds:Math.round(S.elapsed),hints:S.hints||0}));logEnd('lost');return}
-  S.cats[i]=1;S.found++;setMark(i,0);
-  const kind=S.zoo[(i/N)|0],cat=makeAnimal(kind);if(silent)cat.userData.age=9;tiles[i].add(cat);tiles[i].userData.cat=cat;
-  const r=(i/N)|0,c=i%N;
-  for(let j=0;j<NN;j++){if(S.cats[j]||S.marks[j])continue;const rr=(j/N)|0,cc=j%N;
-    if(rr===r||cc===c||S.reg[j]===S.reg[i]||(S.nt&&Math.abs(rr-r)<=1&&Math.abs(cc-c)<=1))setMark(j,2)}
+  S.found++;const kind=putAnimal(i,silent);
   if(silent)return;
   log('find',i,NAMES[kind],was,lvl);
-  if(!reduce)for(let j=0;j<NN;j++)if(!S.cats[j]&&!S.marks[j])tiles[j].userData.hop=-.12-Math.hypot(((j/N)|0)-r,j%N-c)*.045;
   sfx.voice(kind);
   if(S.found===N){S.won=true;S.elapsed=elapsed();S.t0=0;setTimeout(sfx.win,350);
     say('Zoo complete! All '+N+' found in '+fmt(S.elapsed)+'.',true);if(!reduce)burst();track('puzzle_end',Object.assign(gameInfo(),{result:'won',lives_left:S.lives,animals_found:N,seconds:Math.round(S.elapsed),hints:S.hints||0}));logEnd('won')}
   else say('You found the '+NAMES[kind]+'. '+S.found+' of '+N+'.');
   hud()}
+/* put the animal on tile i and dot every tile it rules out (same row, column, colour, or touching) */
+function putAnimal(i,silent){S.cats[i]=1;setMark(i,0);
+  const kind=S.zoo[(i/N)|0],cat=makeAnimal(kind);if(silent)cat.userData.age=9;tiles[i].add(cat);tiles[i].userData.cat=cat;
+  const r=(i/N)|0,c=i%N;
+  for(let j=0;j<NN;j++){if(S.cats[j]||S.marks[j])continue;const rr=(j/N)|0,cc=j%N;
+    if(rr===r||cc===c||S.reg[j]===S.reg[i]||(S.nt&&Math.abs(rr-r)<=1&&Math.abs(cc-c)<=1))setMark(j,2)}
+  if(!silent&&!reduce)for(let j=0;j<NN;j++)if(!S.cats[j]&&!S.marks[j])tiles[j].userData.hop=-.12-Math.hypot(((j/N)|0)-r,j%N-c)*.045;
+  return kind}
 function burst(){const g=new THREE.PlaneGeometry(.22,.14);
   for(let k=0;k<110;k++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:PAL[k%PAL.length],side:THREE.DoubleSide}));
     m.position.set((Math.random()-.5)*(N+1),5+Math.random()*7,(Math.random()-.5)*(N+1));m.userData={vy:1.5+Math.random()*2.5,rx:Math.random()*6,rz:Math.random()*6};fx.add(m);confetti.push(m)}}
@@ -555,7 +601,7 @@ function pick(e){const b=canvas.getBoundingClientRect();ptr.set((e.clientX-b.lef
 function paint(i){if(S.cats[i]||S.miss[i])return;if((S.marks[i]?1:0)!==drag.mode){setMark(i,drag.mode);drag.n++;if(drag.mode&&S.sol[i])drag.bad++;tiles[i].position.y-=.1;sfx.tick()}}
 canvas.addEventListener('pointerdown',e=>{if(!S||busy||S.won||S.lost)return;const i=pick(e);if(i<0)return;
   try{canvas.setPointerCapture(e.pointerId)}catch(x){}
-  if(!S.t0)S.t0=performance.now();clearHint();if(statusEl.textContent!==HELP&&!S.found)say(HELP);
+  if(!vsLive()){if(!S.t0)S.t0=performance.now();clearHint();if(statusEl.textContent!==HELP&&!S.found)say(HELP)}
   if(lastTap.i===i&&e.timeStamp-lastTap.t<350&&!S.cats[i]&&!S.miss[i]){if(G&&lastTapEv&&G.ev[G.ev.length-1]===lastTapEv)G.ev.pop();drag={dbl:true,i};return}
   if(S.cats[i]||S.miss[i]){drag=null;return}
   drag={mode:S.marks[i]?0:1,last:i,start:i,moved:false,n:0,bad:0};paint(i)});
@@ -565,15 +611,188 @@ canvas.addEventListener('pointermove',e=>{if(!drag||drag.dbl)return;const i=pick
   drag.moved=true;drag.last=i});
 function up(e){if(!drag)return;const d=drag;drag=null;
   if(!d.dbl&&d.n)lastTapEv=log('x',d.mode,d.n,d.bad);
-  if(d.dbl){lastTap.i=-1;if(pick(e)===d.i)reveal(d.i)}
+  if(d.dbl){lastTap.i=-1;if(pick(e)===d.i)(vsLive()?vsClaim:reveal)(d.i)}
   else if(!d.moved)lastTap={i:d.start,t:e.timeStamp};else lastTap.i=-1}
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',()=>{drag=null});
 
+/* --- 2-player race over a direct peer-to-peer link (PeerJS; its free public server only introduces the two devices).
+   The host's device is the referee: it designs the board, decides who claimed each tile first and sends every
+   result to both screens, so they always agree. Messages: hi/ping/pong (connect), prep/round/ready/go (start a round),
+   claim → found|miss|late, over, again (rematch), hb (heartbeat), full, bye. --- */
+const VSV=2,VS_ID='zoodoku-',CODE_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const LIB_PEER=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js','sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'];
+const LIB_QR=['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1'];
+const libs={};
+function lib(src,sri){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.integrity=sri;s.crossOrigin='anonymous';
+  s.onload=ok;s.onerror=()=>{delete libs[src];s.remove();no()};document.head.append(s)}))}
+function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=4,w=n+2*m;let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(!q.isDark(r,c))continue;let e=c;while(e+1<n&&q.isDark(r,e+1))e++;d+='M'+(c+m)+' '+(r+m)+'h'+(e-c+1)+'v1h-'+(e-c+1)+'z';c=e}
+  return '<svg viewBox="0 0 '+w+' '+w+'" role="img" aria-label="QR code to join this game" shape-rendering="crispEdges"><rect width="'+w+'" height="'+w+'" fill="#fff"/><path fill="#000" d="'+d+'"/></svg>'}
+const vsHash=()=>{const m=/^#vs-([a-z0-9]{5})$/i.exec(location.hash||'');return m?m[1].toUpperCase():null};
+const vsUrl=c=>(/^https?:$/.test(location.protocol)?location.origin+location.pathname:SHARE)+'#vs-'+c;
+/* true once a round has started; while the host is still waiting in the lobby the solo game is untouched */
+function vsLive(){return !!V&&V.phase!=='lobby'}
+const vsTierPick=()=>TIERS[store.vsTier]?store.vsTier:1;
+const vsWin=()=>Math.floor(N/2)+1; /* more than half: 5 of 8 or 9, 6 of 10 or 11 */
+const vsErr=t=>t==='browser-incompatible'?'This browser can’t play 2-player games. Try an up-to-date Chrome, Safari or Firefox.'
+  :'Couldn’t reach the 2-player server. Check your connection and try again.';
+function vsSend(m){const v=V;if(v&&v.conn&&v.conn.open)try{v.conn.send(m)}catch(e){}}
+function vsClearHash(){try{if(vsHash())history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+
+/* the dialog: menu (create or join), host (show the code and wait), join (connecting) */
+function vsCard(state,msg,err){$('vsMenu').hidden=state!=='menu';$('vsHost').hidden=state!=='host';
+  const m=$('vsMsg');m.textContent=msg||'';m.hidden=!msg;m.classList.toggle('err',!!err);
+  $('vsCancel').textContent=state==='menu'?'Close':'Cancel';
+  [...$('vsTier').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===vsTierPick()));
+  $('help').hidden=true;$('vs').hidden=false}
+function vsHud(){const v=V;$('sMe').textContent=v.me;$('sThem').textContent=v.them;$('score').setAttribute('aria-label','You '+v.me+', your friend '+v.them);
+  const b=$('bAgain'),ok=v.phase==='over'&&!!(v.conn&&v.conn.open)&&!v.asked;b.disabled=!ok;b.classList.toggle('primary',ok)}
+
+/* end the session (telling the other side), and go back to playing alone */
+function vsTeardown(){const v=V;if(!v)return;V=null;clearInterval(v.hb);clearTimeout(v.to);
+  if(v.conn&&v.conn.open)try{v.conn.send({t:'bye'})}catch(e){}
+  setTimeout(()=>{try{v.peer&&v.peer.destroy()}catch(e){}},250);
+  document.body.classList.remove('vs')}
+function vsSingle(){vsClearHash();newGame(rndSeed(),store.tier===undefined?1:store.tier,true)}
+function vsFail(msg){const back=document.body.classList.contains('vs')||!S;vsTeardown();vsCard('menu',msg,true);if(back)vsSingle()}
+
+function vsAttach(v,conn){v.conn=conn;v.seen=performance.now();
+  conn.on('open',()=>{if(V!==v||v.conn!==conn)return;v.seen=performance.now();clearTimeout(v.to);
+    if(v.role==='guest'){conn.send({t:'hi',v:VSV});vsCard('join','Connected. Waiting for the board…')}});
+  conn.on('data',d=>{if(V!==v||v.conn!==conn)return;v.seen=performance.now();vsOn(v,d)});
+  const gone=()=>{if(V===v&&v.conn===conn)vsLost()};conn.on('close',gone);conn.on('error',gone);
+  clearInterval(v.hb);v.hb=setInterval(()=>{if(V!==v||!v.conn||!v.conn.open)return;vsSend({t:'hb'});if(performance.now()-v.seen>10000)vsLost()},1500)}
+
+function vsHost(){vsTeardown();const v={role:'host',tier:vsTierPick(),round:0,me:0,them:0,phase:'lobby',pending:new Set(),tries:0};V=v;
+  $('vsCodeOut').textContent='·····';$('vsQr').innerHTML='';const a=$('vsLink');a.textContent='';a.removeAttribute('href');
+  vsCard('host','Setting up…');
+  lib(...LIB_PEER).then(()=>{if(V===v)vsOpen(v)},()=>{if(V===v)vsFail('Couldn’t load the 2-player code. Check your connection and try again.')})}
+function vsOpen(v){v.code=Array.from({length:5},()=>CODE_ABC[(Math.random()*CODE_ABC.length)|0]).join('');
+  const url=vsUrl(v.code),p=new Peer(VS_ID+v.code.toLowerCase(),{debug:0});v.peer=p;
+  p.on('open',()=>{if(V!==v||v.peer!==p)return;$('vsCodeOut').textContent=v.code;const a=$('vsLink');a.href=url;a.textContent=url.replace(/^https?:\/\//,'');
+    vsCard('host','Waiting for your friend to join…');
+    lib(...LIB_QR).then(()=>{if(V===v&&v.phase==='lobby')$('vsQr').innerHTML=qrSvg(url)},()=>{})});
+  p.on('connection',c=>{if(V!==v||v.peer!==p)return;
+    if(v.conn&&v.conn.open){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),500)});return}
+    vsAttach(v,c)});
+  /* the server link is only needed to let a friend in; keep it alive while waiting */
+  p.on('disconnected',()=>setTimeout(()=>{if(V===v&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},1000));
+  p.on('error',e=>{if(V!==v||v.peer!==p)return;const t=e&&e.type;
+    if(t==='unavailable-id'&&++v.tries<4){try{p.destroy()}catch(x){}vsOpen(v);return}
+    if(v.phase==='lobby'&&!(v.conn&&v.conn.open))vsFail(vsErr(t))})}
+
+function vsJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==5){vsCard('menu','A game code is 5 letters and numbers.',true);return}
+  vsTeardown();const v={role:'guest',code,round:0,me:0,them:0,phase:'lobby',pending:new Set()};V=v;
+  vsCard('join','Joining game '+code+'…');
+  v.to=setTimeout(()=>{if(V===v&&!(v.conn&&v.conn.open))vsFail('Couldn’t reach game '+code+'. If the code is right, your network may be blocking direct connections: try mobile data or another Wi-Fi.')},20000);
+  lib(...LIB_PEER).then(()=>{if(V!==v)return;const p=new Peer({debug:0});v.peer=p;
+    p.on('open',()=>{if(V===v&&!v.conn)vsAttach(v,p.connect(VS_ID+code.toLowerCase(),{reliable:true}))});
+    p.on('error',e=>{if(V!==v)return;const t=e&&e.type;
+      if(t==='peer-unavailable')vsFail('No game found with code '+code+'. Check the code, or ask your friend to create a new game.');
+      else if(!(v.conn&&v.conn.open))vsFail(vsErr(t))})},
+    ()=>{if(V===v)vsFail('Couldn’t load the 2-player code. Check your connection and try again.')})}
+
+/* the link dropped, the other side left, or it went quiet for 10 seconds */
+function vsLost(){const v=V;if(!v)return;const c=v.conn;v.conn=null;try{c&&c.close()}catch(e){}
+  if(v.role==='host'&&v.phase==='lobby')return; /* still waiting: they can try again */
+  if(v.role==='guest'&&(v.phase==='lobby'||v.phase==='starting'||!S)){vsFail('Lost the connection to your friend’s game.');return}
+  if(v.phase!=='over')vsOver(null,'left');
+  else{say(v.role==='host'?'Your friend left. They can rejoin with code '+v.code+'.':'Your friend’s game has closed. Tap Leave.',true);hud()}}
+
+function vsBegin(v){v.me=v.them=0;v.asked=false;v.pending.clear();document.body.classList.add('vs');$('vs').hidden=true;$('help').hidden=true;hud()}
+
+/* host: design a board, send it, and start the countdown once the guest has built it */
+function vsRound(){const v=V;if(!v||v.role!=='host'||!(v.conn&&v.conn.open))return;
+  const round=++v.round,seed=rndSeed(),tier=v.tier;v.phase='starting';vsBegin(v);
+  vsSend({t:'prep',round});
+  generate(seed,tier,p=>{if(V!==v||v.round!==round)return;
+    vsSend({t:'round',round,p});build(p);busy=true;say('Waiting for your friend…',true)})}
+
+function vsCount(v,round){if(V!==v||v.round!==round)return;v.phase='countdown';busy=true;let k=3;
+  (function step(){if(V!==v||v.round!==round||v.phase!=='countdown')return;
+    if(k){say(k+'…',true);sfx.beep();k--;setTimeout(step,750);return}
+    v.phase='play';busy=false;S.t0=performance.now();say('Go! First to '+vsWin()+' wins.',true);sfx.go();
+    track('versus_start',{role:v.role,level:TIERS[v.tier].id,grid_size:N})})()}
+
+/* a double-tap: the host judges its own at once, the guest asks the host */
+function vsClaim(i){const v=V;if(v.phase!=='play'||S.cats[i])return;
+  if(v.role==='host'){vsJudge(i,'host');return}
+  if(v.pending.has(i))return;v.pending.add(i);tiles[i].userData.lift=.18;vsSend({t:'claim',i,round:v.round})}
+function vsUnpend(i){const v=V;if(v&&v.pending.delete(i)&&tiles[i])tiles[i].userData.lift=0}
+function vsJudge(i,who){const v=V;if(v.phase!=='play')return;
+  if(S.cats[i]){if(who==='guest')vsSend({t:'late',i});return}
+  if(S.sol[i]){vsSend({t:'found',i,by:who});vsFound(i,who==='host');
+    if((who==='host'?v.me:v.them)>=vsWin()){vsSend({t:'over',win:who,why:'most'});vsOver(who==='host','most')}
+    else if(v.me+v.them===N){vsSend({t:'over',win:who,why:'last'});vsOver(who==='host','last')}} /* level on an even board: the last find breaks the tie */
+  else{const win=who==='host'?'guest':'host';vsSend({t:'miss',i,by:who});vsSend({t:'over',win,why:'miss'});vsMissed(i,who==='host');vsOver(win==='host','miss')}}
+
+function vsFound(i,mine){const v=V;vsUnpend(i);if(S.cats[i])return;S.found++;const kind=putAnimal(i);
+  const b=new THREE.Mesh(planeG,mine?meMat:themMat);b.position.y=.02;b.scale.setScalar(.96);b.renderOrder=1;tiles[i].add(b);
+  if(mine){v.me++;sfx.voice(kind)}else{v.them++;play(VOICES[kind],LOUD[kind]*.5)}
+  say((mine?'You got the '+NAMES[kind]+'! ':'Your friend got the '+NAMES[kind]+'. ')+v.me+'–'+v.them,!mine);hud()}
+function vsMissed(i,mine){const t=tiles[i];if(!t)return;vsUnpend(i);t.material=[holeM,holeM,holeM,holeM,holeM,holeM];t.userData.lift=-.35;t.userData.mark.visible=false;if(mine)shake=reduce?0:.5}
+
+/* won: true / false, or null when the other player left. why: most | miss | last (won a level score with the final find) | left */
+function vsOver(won,why){const v=V;if(!v)return;const was=v.phase;v.phase='over';[...v.pending].forEach(vsUnpend);
+  if(was==='starting'){++genToken;$('loading').hidden=true}
+  if(S){if(S.t0){S.elapsed=elapsed();S.t0=0}S.won=won===true;S.lost=!S.won}
+  busy=false;
+  say(why==='left'?(v.role==='host'?'Your friend left. They can rejoin with code '+v.code+', or tap Leave.':'Lost touch with your friend’s game. Tap Leave.')
+    :why==='last'?(won?'Level at '+v.me+'–'+v.them+', but you found the last animal. You win!':'Level at '+v.me+'–'+v.them+', but your friend found the last animal. They win.')
+    :why==='miss'?(won?'Your friend double-tapped an empty tile. You win!':'Nothing there, so you’re out. Your friend wins.')
+    :(won?'You win, '+v.me+'–'+v.them+'!':'Your friend wins, '+v.them+'–'+v.me+'.'),true);
+  if(why!=='left'&&S){if(won){setTimeout(sfx.win,350);if(!reduce)burst()}else setTimeout(sfx.lose,why==='miss'?0:300);
+    /* then show where the rest were hiding */
+    const round=v.round;setTimeout(()=>{if(V===v&&v.round===round&&v.phase==='over'&&S)for(let i=0;i<NN;i++)if(S.sol[i]&&!S.cats[i])putAnimal(i,true)},1600);
+    track('versus_end',{role:v.role,level:TIERS[v.tier].id,result:won?'won':'lost',reason:why,score:v.me,rival_score:v.them,seconds:Math.round(S.elapsed)})}
+  hud()}
+
+function vsOn(v,d){if(!d||typeof d!=='object')return;const host=v.role==='host',okI=x=>Number.isInteger(x)&&x>=0&&x<NN;
+  switch(d.t){
+    case 'hb':return;
+    case 'hi':if(!host)return;if(d.v!==VSV){vsSend({t:'bye',why:'version'});return}vsSend({t:'ping',k:performance.now()});return;
+    case 'ping':vsSend({t:'pong',k:d.k});return;
+    case 'pong':if(!host||typeof d.k!=='number')return;v.rtt=Math.max(0,Math.min(1000,performance.now()-d.k));vsRound();return;
+    case 'prep':if(host)return;++genToken;v.round=d.round;v.phase='starting';vsBegin(v);loading('Designing a puzzle…','Your friend’s device is building the board');return;
+    case 'round':{if(host)return;const p=d.p,t=p&&TIERS[p.tier];
+      if(!t||!Array.isArray(p.reg)||p.reg.length!==t.n*t.n||!Array.isArray(p.sol)||p.sol.length!==t.n*t.n)return;
+      ++genToken;v.round=d.round;v.tier=p.tier;v.phase='starting';vsBegin(v);setSize(t.n);
+      build({seed:p.seed,tier:p.tier,nt:true,reg:p.reg,sol:p.sol,lv:p.lv});busy=true;say('Get ready…',true);vsSend({t:'ready',round:d.round});return}
+    case 'ready':if(!host||d.round!==v.round||v.phase!=='starting')return;
+      /* the guest hears "go" half a round trip after we send it, so wait that long before our own countdown */
+      v.phase='countdown';vsSend({t:'go',round:v.round});setTimeout(()=>vsCount(v,d.round),Math.min(500,(v.rtt||0)/2));return;
+    case 'go':if(!host&&d.round===v.round&&v.phase==='starting')vsCount(v,d.round);return;
+    case 'claim':if(host&&d.round===v.round&&okI(d.i))vsJudge(d.i,'guest');return;
+    case 'found':if(!host&&okI(d.i))vsFound(d.i,d.by==='guest');return;
+    case 'miss':if(!host&&okI(d.i))vsMissed(d.i,d.by==='guest');return;
+    case 'late':if(!host&&okI(d.i))vsUnpend(d.i);return;
+    case 'over':if(!host)vsOver(d.win==='guest',d.why==='miss'||d.why==='last'?d.why:'most');return;
+    case 'again':if(host&&v.phase==='over'){say('Your friend wants a rematch!',true);setTimeout(()=>{if(V===v&&v.phase==='over')vsRound()},700)}return;
+    case 'full':if(!host)vsFail('That game already has two players.');return;
+    case 'bye':if(d.why==='version')vsFail('You and your friend have different versions of ZooDoku. Both reload the page, then try again.');else vsLost();return}}
+
+$('vsEntry').onclick=()=>vsCard('menu');
+[...$('vsTier').children].forEach(b=>b.onclick=()=>{store.vsTier=+b.dataset.t;save();[...$('vsTier').children].forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('vsCreate').onclick=vsHost;
+$('vsJoin').onclick=()=>vsJoin($('vsCode').value);
+$('vsCode').oninput=e=>{const t=e.target,m=/vs-([a-z0-9]{5})/i.exec(t.value);t.value=(m?m[1]:t.value).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)};
+$('vsCode').onkeydown=e=>{if(e.key==='Enter')vsJoin(e.target.value)};
+$('vsCancel').onclick=()=>{if(V&&V.phase==='lobby'){vsTeardown();if(!S)vsSingle();else vsClearHash()}$('vs').hidden=true};
+$('vsCopy').onclick=()=>{const v=V;if(!v||!v.code)return;const b=$('vsCopy'),done=m=>{b.textContent=m;setTimeout(()=>{b.textContent='Copy link'},2200)};
+  const manual=()=>{try{const r=document.createRange();r.selectNodeContents($('vsLink'));const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}done('Link selected')};
+  try{navigator.clipboard.writeText(vsUrl(v.code)).then(()=>done('Copied'),manual)}catch(e){manual()}};
+$('vsShare').hidden=!navigator.share;
+$('vsShare').onclick=()=>{const v=V;if(!v||!v.code)return;try{navigator.share({title:'ZooDoku race',text:'Race me at ZooDoku! Game code '+v.code+'.',url:vsUrl(v.code)}).catch(e=>{if(!e||e.name!=='AbortError')$('vsCopy').onclick()})}catch(e){$('vsCopy').onclick()}};
+$('bAgain').onclick=()=>{const v=V;if(!v||v.phase!=='over'||!(v.conn&&v.conn.open))return;
+  if(v.role==='host')vsRound();else{v.asked=true;vsSend({t:'again'});say('Asking your friend for a rematch…',true);hud()}};
+$('bLeave').onclick=()=>{vsTeardown();vsSingle()};
+
 /* --- controls --- */
-TIERS.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.id='tier-'+t.id;b.textContent=t.name;b.onclick=()=>{if(S&&S.tier===i&&!S.won&&!S.lost)return;newGame(rndSeed(),i,S?S.nt:true)};$('tiers').append(b)});
+TIERS.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.id='tier-'+t.id;b.textContent=t.name;b.onclick=()=>{if(vsLive()||(S&&S.tier===i&&!S.won&&!S.lost))return;newGame(rndSeed(),i,S?S.nt:true)};$('tiers').append(b)});
 $('bHint').onclick=hint;
-$('bNew').onclick=()=>newGame(rndSeed(),S?S.tier:1,S?S.nt:true);
-$('bRestart').onclick=()=>{if(S&&!busy){logEnd('restart');build({seed:S.seed,tier:S.tier,nt:S.nt,reg:S.reg,sol:S.sol,lv:S.lv})}};
+$('bNew').onclick=()=>vsLive()||newGame(rndSeed(),S?S.tier:1,S?S.nt:true);
+$('bRestart').onclick=()=>{if(S&&!busy&&!vsLive()){logEnd('restart');build({seed:S.seed,tier:S.tier,nt:S.nt,reg:S.reg,sol:S.sol,lv:S.lv})}};
 function logInfo(){const n=store.logs.length;$('logInfo').textContent=n?n+(n===1?' game':' games')+' recorded on this device (the last 20 are kept). Copy the log and paste it to whoever is tuning the puzzles.':'No games recorded yet. Play a few, then copy the log from here.'}
 $('bHelp').onclick=()=>{$('howto').open=!store.seen;$('logBox').open=false;$('optSound').checked=store.sound!==false;$('logOut').hidden=true;logInfo();$('help').hidden=false};
 $('bClose').onclick=()=>{$('help').hidden=true};
@@ -590,7 +809,7 @@ $('bShare').onclick=()=>{track('share',{method:'share_sheet'});try{navigator.sha
 let clearArm=0;$('bClear').onclick=()=>{const b=$('bClear');if(Date.now()-clearArm<3000){store.logs=[];if(G&&G.ev.length)G.ev=[];save();clearArm=0;b.textContent='Clear log';$('logOut').hidden=true;logInfo()}
   else{clearArm=Date.now();b.textContent='Tap again to clear';setTimeout(()=>{if(clearArm){clearArm=0;b.textContent='Clear log'}},3000)}};
 $('optSound').onchange=e=>{store.sound=e.target.checked;save();if(store.sound){unlock();sfx.voice(S?S.zoo[0]:3)}};
-addEventListener('hashchange',()=>{const h=parseHash();if(h&&S&&(h.seed!==S.seed||h.tier!==S.tier||h.nt!==S.nt))newGame(h.seed,h.tier,h.nt)});
+addEventListener('hashchange',()=>{const j=vsHash();if(j){if(!V||V.code!==j)vsJoin(j);return}if(V)return;const h=parseHash();if(h&&S&&(h.seed!==S.seed||h.tier!==S.tier||h.nt!==S.nt))newGame(h.seed,h.tier,h.nt)});
 
 /* --- render loop --- */
 let last=performance.now();const back=k=>{const c=2.2;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
@@ -608,16 +827,17 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   renderer.render(scene,camera)}
 
 /* test hook: state + screen position of a cell */
-window.zoodoku={show:ids=>ids.forEach((a,k)=>{const t=tiles[(1+2*((k/3)|0))*N+1+2*(k%3)],c=makeAnimal(a);c.userData.age=9;t.add(c);t.userData.cat=c}),n:()=>N,audio:()=>ac?ac.state:'none',rms:(a,raw)=>{const run=hp=>{const c=new OfflineAudioContext(1,44100*2,44100),g=c.createGain();g.gain.value=LOUD[a];let out=g;if(hp){const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=350;g.connect(f);out=f}out.connect(c.destination);for(const o of VOICES[a])note(c,g,0,o);return c.startRendering().then(b=>b.getChannelData(0))};
+window.zoodoku={vs:()=>V&&{role:V.role,phase:V.phase,me:V.me,them:V.them,code:V.code,round:V.round},show:ids=>ids.forEach((a,k)=>{const t=tiles[(1+2*((k/3)|0))*N+1+2*(k%3)],c=makeAnimal(a);c.userData.age=9;t.add(c);t.userData.cat=c}),n:()=>N,audio:()=>ac?ac.state:'none',rms:(a,raw)=>{const run=hp=>{const c=new OfflineAudioContext(1,44100*2,44100),g=c.createGain();g.gain.value=LOUD[a];let out=g;if(hp){const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=350;g.connect(f);out=f}out.connect(c.destination);for(const o of VOICES[a])note(c,g,0,o);return c.startRendering().then(b=>b.getChannelData(0))};
   const r=d=>{let q=0;for(const x of d)q+=x*x;return Math.sqrt(q/d.length)};return Promise.all([run(0),run(1)]).then(z=>{let p=0;for(const x of z[0])p=Math.max(p,Math.abs(x));return raw?Array.from(z[0].filter((x,i)=>i%2===0)).map(x=>+x.toFixed(4)):[+r(z[0]).toFixed(3),+p.toFixed(2),+(r(z[1])/r(z[0])).toFixed(2)]})},state:()=>S,xy:i=>{const v=new THREE.Vector3((i%N)-(N-1)/2,tiles[i].userData.h,((i/N)|0)-(N-1)/2).project(camera),b=canvas.getBoundingClientRect();return[b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]}};
 /* --- boot --- */
-function start(data){const h=parseHash();
+function start(data){const h=parseHash(),j=vsHash();
+  if(j){loading('Joining a 2-player game…','Game code '+j);vsJoin(j);return}
   if(data&&data.seed)newGame(data.seed,data.tier,data.nt,data);
   else if(h)newGame(h.seed,h.tier,h.nt);
   else newGame(rndSeed(),store.tier===undefined?1:store.tier,store.nt!==false);
   if(!store.seen){$('bHelp').onclick();store.seen=1;save()}}
 const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(()=>S?{seed:S.seed,tier:S.tier,nt:S.nt,marks:Array.from(S.marks),cats:Array.from(S.cats),miss:Array.from(S.miss),lives:S.lives,elapsed:elapsed()}:{});
+if(hot&&hot.snapshot)hot.snapshot(()=>S&&!V?{seed:S.seed,tier:S.tier,nt:S.nt,marks:Array.from(S.marks),cats:Array.from(S.cats),miss:Array.from(S.miss),lives:S.lives,elapsed:elapsed()}:{});
 fit();requestAnimationFrame(frame);
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
 })();

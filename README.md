@@ -5,6 +5,8 @@ Play it at **https://jnewbery.github.io/zoodoku/**
 A logic puzzle: find the hidden animals, one in each row, column and colour, with no two touching. Every puzzle has
 one answer and never needs a guess. There's also a 2-player race mode for two devices on the same Wi-Fi.
 
+Originally created by [mbrenig](https://mbrenig.github.io/).
+
 ## How it's served
 
 The whole game is one file, `docs/index.html` (HTML, CSS and JavaScript together, with no build step).

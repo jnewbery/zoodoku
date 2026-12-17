@@ -1,1 +1,22 @@
-[zoodoku](https://mbrenig.github.io/zoodoku/)
+# ZooDoku
+
+Play it at **https://jnewbery.github.io/zoodoku/**
+
+A logic puzzle: find the hidden animals, one in each row, column and colour, with no two touching. Every puzzle has
+one answer and never needs a guess. There's also a 2-player race mode for two devices on the same Wi-Fi.
+
+## How it's served
+
+The whole game is one file, `docs/index.html` (HTML, CSS and JavaScript together, with no build step).
+
+GitHub Pages publishes the `docs/` folder of the `main` branch (Settings → Pages → Branch: `main`, folder: `/docs`).
+Pushing to `main` updates the live site within a minute or two. Only files inside `docs/` are published; everything
+else in the repo stays out of the site.
+
+## Running it locally
+
+```sh
+python3 -m http.server 8000 --directory docs
+```
+
+Then open http://localhost:8000. To try 2-player, open it in two browser windows.

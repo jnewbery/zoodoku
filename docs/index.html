@@ -630,7 +630,7 @@ function vsLive(){return !!V&&V.phase!=='lobby'}
    one, and our Worker (server/ in the repo) hands out short-lived logins for it. TURN_URL is that Worker's address; leave it
    empty for no relay (same network only). If the Worker can't be reached, games still work on the same network.
    Adding ?relay=only to the page address sends all 2-player traffic through the relay, to test it. */
-const TURN_URL='';
+const TURN_URL='https://zoodoku-turn.gentle-violet-487c.workers.dev/ice-servers';
 const STUN=[{urls:'stun:stun.l.google.com:19302'}],RELAY_ONLY=/[?&]relay=only(&|$)/.test(location.search);
 if(TURN_URL)document.body.classList.add('relay');
 let iceCache=null;

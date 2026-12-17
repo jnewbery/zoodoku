@@ -22,3 +22,9 @@ python3 -m http.server 8000 --directory docs
 ```
 
 Then open http://localhost:8000. To try 2-player, open it in two browser windows.
+
+## 2-player relay server
+
+`server/` holds a small Cloudflare Worker that lets 2-player games connect across networks (for example Wi-Fi to
+mobile data) by handing out logins for Cloudflare's relay. It isn't part of the site. See
+[server/README.md](server/README.md) for setup.

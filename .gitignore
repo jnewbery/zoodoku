@@ -1,0 +1,4 @@
+# Worker dependencies, local state, and local secrets (never commit .dev.vars)
+server/node_modules/
+server/.wrangler/
+server/.dev.vars

@@ -1,0 +1,13 @@
+// Cloudflare Worker that hands out relay logins for 2-player games. See README.md in this folder.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "zoodoku-turn",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    // Pages allowed to ask for logins. For local testing, override this in .dev.vars.
+    "ALLOWED_ORIGINS": "https://jnewbery.github.io"
+  }
+  // Secrets, set with `npx wrangler secret put <NAME>` and never stored in the repo: TURN_KEY_ID, TURN_KEY_API_TOKEN
+}

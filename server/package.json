@@ -1,0 +1,14 @@
+{
+  "name": "zoodoku-turn",
+  "private": true,
+  "description": "Cloudflare Worker that hands out relay (TURN) logins for ZooDoku 2-player games",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "4.175.0"
+  }
+}

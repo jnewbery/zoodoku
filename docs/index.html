@@ -77,6 +77,7 @@ body:not(.vs) #score,body:not(.vs) #bLeave,body:not(.vs) #bAgain{display:none}
 .code{font:600 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--ink)}
 .qr{flex:none;display:block;width:112px;height:112px}.qr:empty{display:none}
 .card p.err{color:var(--heart);font-weight:700}
+.relay .lanOnly{display:none}
 .card textarea{font:12px/1.3 ui-monospace,Menlo,monospace;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--ink);padding:8px;resize:none}
 @media (max-height:620px){header .in{padding-block:6px 2px;gap:6px}h1{padding:5px 14px 6px}.tiers button{padding:5px 4px 4px}#status{min-height:2.5em;font-size:13px;padding-block:2px}#status.big{font-size:16px}footer .in{padding-block:2px 8px}footer button{padding:8px 8px 7px}}
 </style>
@@ -121,7 +122,7 @@ body:not(.vs) #score,body:not(.vs) #bLeave,body:not(.vs) #bAgain{display:none}
 <div id="vs" hidden><div class="card" role="dialog" aria-labelledby="vsT">
   <h2 id="vsT">Race a friend</h2>
   <div id="vsMenu" class="fold">
-    <ul><li>You both get the same board and play at the same time, on two devices <b>on the same Wi-Fi</b>.</li>
+    <ul><li>You both get the same board and play at the same time, on two devices<span class="lanOnly"> <b>on the same Wi-Fi</b></span>.</li>
       <li><b>Double-tap</b> an animal before your friend does to score it. It then appears on their board too.</li>
       <li>Only one life: double-tap an empty tile and you lose straight away.</li>
       <li>First to more than half the animals wins. If the score ends level, whoever found the last animal wins.</li></ul>
@@ -132,7 +133,7 @@ body:not(.vs) #score,body:not(.vs) #bLeave,body:not(.vs) #bAgain{display:none}
     <div class="btns"><input id="vsCode" class="codeIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" placeholder="CODE" aria-label="Game code"><button id="vsJoin" type="button">Join</button></div>
   </div>
   <div id="vsHost" class="fold" hidden>
-    <p>Your friend can scan this, open the link, or type the code under “Join a game”. They need to be on the same Wi-Fi as you.</p>
+    <p>Your friend can scan this, open the link, or type the code under “Join a game”.<span class="lanOnly"> They need to be on the same Wi-Fi as you.</span></p>
     <div class="share"><span id="vsQr" class="qr"></span>
       <div><div class="code" id="vsCodeOut" aria-label="Game code">·····</div>
         <a id="vsLink" href="#" target="_blank" rel="noopener"></a>
@@ -625,9 +626,23 @@ const vsHash=()=>{const m=/^#vs-([a-z0-9]{5})$/i.exec(location.hash||'');return 
 const vsUrl=c=>(/^https?:$/.test(location.protocol)?location.origin+location.pathname:SHARE)+'#vs-'+c;
 /* true once a round has started; while the host is still waiting in the lobby the solo game is untouched */
 function vsLive(){return !!V&&V.phase!=='lobby'}
-/* PeerJS's built-in relay (TURN) servers are gone, so give it just a STUN server: devices on the same network connect directly.
-   Playing across networks (e.g. Wi-Fi to 5G) would need a TURN relay added here. */
-const PEER_OPTS={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}};
+/* Devices on the same network connect directly. Across networks (e.g. Wi-Fi to 5G) they need a TURN relay: Cloudflare runs
+   one, and our Worker (server/ in the repo) hands out short-lived logins for it. TURN_URL is that Worker's address; leave it
+   empty for no relay (same network only). If the Worker can't be reached, games still work on the same network.
+   Adding ?relay=only to the page address sends all 2-player traffic through the relay, to test it. */
+const TURN_URL='';
+const STUN=[{urls:'stun:stun.l.google.com:19302'}],RELAY_ONLY=/[?&]relay=only(&|$)/.test(location.search);
+if(TURN_URL)document.body.classList.add('relay');
+let iceCache=null;
+/* resolves to the relay's ICE servers, or null when there is no relay (never rejects) */
+function iceServers(){if(!TURN_URL)return Promise.resolve(null);
+  if(iceCache&&iceCache.until>Date.now())return Promise.resolve(iceCache.list);
+  const ac=window.AbortController?new AbortController():null,t=ac&&setTimeout(()=>ac.abort(),5000);
+  return fetch(TURN_URL,{cache:'no-store',signal:ac&&ac.signal}).then(r=>r.ok?r.json():null).then(d=>{
+    const list=d&&Array.isArray(d.iceServers)&&d.iceServers.length?d.iceServers:null;
+    if(list)iceCache={list,until:Date.now()+((+d.ttl||0)-600)*1000}; /* reuse until 10 minutes before the logins expire */
+    return list},()=>null).finally(()=>clearTimeout(t))}
+function peerOpts(ice){const config={iceServers:ice||STUN};if(ice&&RELAY_ONLY)config.iceTransportPolicy='relay';return {debug:0,config}}
 const vsTierPick=()=>TIERS[store.vsTier]?store.vsTier:1;
 const vsWin=()=>Math.floor(N/2)+1; /* more than half: 5 of 8 or 9, 6 of 10 or 11 */
 const vsErr=t=>t==='browser-incompatible'?'This browser can’t play 2-player games. Try an up-to-date Chrome, Safari or Firefox.'
@@ -662,9 +677,9 @@ function vsAttach(v,conn){v.conn=conn;v.seen=performance.now();
 function vsHost(){vsTeardown();const v={role:'host',tier:vsTierPick(),round:0,me:0,them:0,phase:'lobby',pending:new Set(),tries:0};V=v;
   $('vsCodeOut').textContent='·····';$('vsQr').innerHTML='';const a=$('vsLink');a.textContent='';a.removeAttribute('href');
   vsCard('host','Setting up…');
-  lib(...LIB_PEER).then(()=>{if(V===v)vsOpen(v)},()=>{if(V===v)vsFail('Couldn’t load the 2-player code. Check your connection and try again.')})}
+  lib(...LIB_PEER).then(()=>iceServers().then(ice=>{if(V===v){v.ice=ice;vsOpen(v)}}),()=>{if(V===v)vsFail('Couldn’t load the 2-player code. Check your connection and try again.')})}
 function vsOpen(v){v.code=Array.from({length:5},()=>CODE_ABC[(Math.random()*CODE_ABC.length)|0]).join('');
-  const url=vsUrl(v.code),p=new Peer(VS_ID+v.code.toLowerCase(),PEER_OPTS);v.peer=p;
+  const url=vsUrl(v.code),p=new Peer(VS_ID+v.code.toLowerCase(),peerOpts(v.ice));v.peer=p;
   p.on('open',()=>{if(V!==v||v.peer!==p)return;$('vsCodeOut').textContent=v.code;const a=$('vsLink');a.href=url;a.textContent=url.replace(/^https?:\/\//,'');
     vsCard('host','Waiting for your friend to join…');
     lib(...LIB_QR).then(()=>{if(V===v&&v.phase==='lobby')$('vsQr').innerHTML=qrSvg(url)},()=>{})});
@@ -681,8 +696,8 @@ function vsJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'
   if(code.length!==5){vsCard('menu','A game code is 5 letters and numbers.',true);return}
   vsTeardown();const v={role:'guest',code,round:0,me:0,them:0,phase:'lobby',pending:new Set()};V=v;
   vsCard('join','Joining game '+code+'…');
-  v.to=setTimeout(()=>{if(V===v&&!(v.conn&&v.conn.open))vsFail('Couldn’t reach game '+code+'. Both devices need to be on the same Wi-Fi: check yours, and turn off mobile data if your phone is using it.')},20000);
-  lib(...LIB_PEER).then(()=>{if(V!==v)return;const p=new Peer(PEER_OPTS);v.peer=p;
+  v.to=setTimeout(()=>{if(V===v&&!(v.conn&&v.conn.open))vsFail('Couldn’t reach game '+code+'. '+(v.ice?'Check the code and your connection, then try again.':'Both devices need to be on the same Wi-Fi: check yours, and turn off mobile data if your phone is using it.'))},20000);
+  lib(...LIB_PEER).then(()=>iceServers()).then(ice=>{if(V!==v)return;v.ice=ice;const p=new Peer(peerOpts(ice));v.peer=p;
     p.on('open',()=>{if(V===v&&!v.conn)vsAttach(v,p.connect(VS_ID+code.toLowerCase(),{reliable:true}))});
     p.on('error',e=>{if(V!==v)return;const t=e&&e.type;
       if(t==='peer-unavailable')vsFail('No game found with code '+code+'. Check the code, or ask your friend to create a new game.');
@@ -823,7 +838,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   renderer.render(scene,camera)}
 
 /* test hook: state + screen position of a cell */
-window.zoodoku={vs:()=>V&&{role:V.role,phase:V.phase,me:V.me,them:V.them,code:V.code,round:V.round},show:ids=>ids.forEach((a,k)=>{const t=tiles[(1+2*((k/3)|0))*N+1+2*(k%3)],c=makeAnimal(a);c.userData.age=9;t.add(c);t.userData.cat=c}),n:()=>N,audio:()=>ac?ac.state:'none',rms:(a,raw)=>{const run=hp=>{const c=new OfflineAudioContext(1,44100*2,44100),g=c.createGain();g.gain.value=LOUD[a];let out=g;if(hp){const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=350;g.connect(f);out=f}out.connect(c.destination);for(const o of VOICES[a])note(c,g,0,o);return c.startRendering().then(b=>b.getChannelData(0))};
+window.zoodoku={vs:()=>V&&{role:V.role,phase:V.phase,me:V.me,them:V.them,code:V.code,round:V.round,relay:!!V.ice},show:ids=>ids.forEach((a,k)=>{const t=tiles[(1+2*((k/3)|0))*N+1+2*(k%3)],c=makeAnimal(a);c.userData.age=9;t.add(c);t.userData.cat=c}),n:()=>N,audio:()=>ac?ac.state:'none',rms:(a,raw)=>{const run=hp=>{const c=new OfflineAudioContext(1,44100*2,44100),g=c.createGain();g.gain.value=LOUD[a];let out=g;if(hp){const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=350;g.connect(f);out=f}out.connect(c.destination);for(const o of VOICES[a])note(c,g,0,o);return c.startRendering().then(b=>b.getChannelData(0))};
   const r=d=>{let q=0;for(const x of d)q+=x*x;return Math.sqrt(q/d.length)};return Promise.all([run(0),run(1)]).then(z=>{let p=0;for(const x of z[0])p=Math.max(p,Math.abs(x));return raw?Array.from(z[0].filter((x,i)=>i%2===0)).map(x=>+x.toFixed(4)):[+r(z[0]).toFixed(3),+p.toFixed(2),+(r(z[1])/r(z[0])).toFixed(2)]})},state:()=>S,xy:i=>{const v=new THREE.Vector3((i%N)-(N-1)/2,tiles[i].userData.h,((i/N)|0)-(N-1)/2).project(camera),b=canvas.getBoundingClientRect();return[b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]}};
 /* --- boot --- */
 function start(data){const h=parseHash(),j=vsHash();

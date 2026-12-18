@@ -660,7 +660,7 @@ function vsHud(){const v=V;$('sMe').textContent=v.me;$('sThem').textContent=v.th
   const b=$('bAgain'),ok=v.phase==='over'&&!!(v.conn&&v.conn.open)&&!v.asked;b.disabled=!ok;b.classList.toggle('primary',ok)}
 
 /* end the session (telling the other side), and go back to playing alone */
-function vsTeardown(){const v=V;if(!v)return;V=null;clearInterval(v.hb);clearTimeout(v.to);
+function vsTeardown(){const v=V;if(!v)return;V=null;clearInterval(v.hb);clearTimeout(v.to);clearTimeout(v.rl);
   if(v.conn&&v.conn.open)try{v.conn.send({t:'bye'})}catch(e){}
   setTimeout(()=>{try{v.peer&&v.peer.destroy()}catch(e){}},250);
   document.body.classList.remove('vs')}
@@ -678,19 +678,29 @@ function vsHost(){vsTeardown();const v={role:'host',tier:vsTierPick(),round:0,me
   $('vsCodeOut').textContent='·····';$('vsQr').innerHTML='';const a=$('vsLink');a.textContent='';a.removeAttribute('href');
   vsCard('host','Setting up…');
   lib(...LIB_PEER).then(()=>iceServers().then(ice=>{if(V===v){v.ice=ice;vsOpen(v)}}),()=>{if(V===v)vsFail('Couldn’t load the 2-player code. Check your connection and try again.')})}
-function vsOpen(v){v.code=Array.from({length:5},()=>CODE_ABC[(Math.random()*CODE_ABC.length)|0]).join('');
+function vsOpen(v){v.code=Array.from({length:5},()=>CODE_ABC[(Math.random()*CODE_ABC.length)|0]).join('');v.opened=false;
   const url=vsUrl(v.code),p=new Peer(VS_ID+v.code.toLowerCase(),peerOpts(v.ice));v.peer=p;
-  p.on('open',()=>{if(V!==v||v.peer!==p)return;$('vsCodeOut').textContent=v.code;const a=$('vsLink');a.href=url;a.textContent=url.replace(/^https?:\/\//,'');
+  p.on('open',()=>{if(V!==v||v.peer!==p)return;v.opened=true;v.retry=0;
+    if(v.phase!=='lobby'||(v.conn&&v.conn.open))return; /* back on the server mid-game: nothing to show */
+    $('vsCodeOut').textContent=v.code;const a=$('vsLink');a.href=url;a.textContent=url.replace(/^https?:\/\//,'');
     vsCard('host','Waiting for your friend to join…');
     lib(...LIB_QR).then(()=>{if(V===v&&v.phase==='lobby')$('vsQr').innerHTML=qrSvg(url)},()=>{})});
   p.on('connection',c=>{if(V!==v||v.peer!==p)return;
     if(v.conn&&v.conn.open){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),500)});return}
     vsAttach(v,c)});
-  /* the server link is only needed to let a friend in; keep it alive while waiting */
-  p.on('disconnected',()=>setTimeout(()=>{if(V===v&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},1000));
+  /* the server link is only needed to let a friend in. Phones drop it when the browser goes to the background (say, to send
+     the link from another app), so keep reconnecting with the same code until it's back */
+  p.on('disconnected',()=>{if(V!==v||v.peer!==p)return;
+    if(v.phase==='lobby'&&!(v.conn&&v.conn.open))vsCard('host','Reconnecting…');
+    vsRelink(v,Math.min(1000*2**(v.retry||0),15000));v.retry=(v.retry||0)+1});
   p.on('error',e=>{if(V!==v||v.peer!==p)return;const t=e&&e.type;
-    if(t==='unavailable-id'&&++v.tries<4){try{p.destroy()}catch(x){}vsOpen(v);return}
+    if(t==='unavailable-id'&&!v.opened&&++v.tries<4){try{p.destroy()}catch(x){}vsOpen(v);return}
+    if(v.opened&&/^(network|socket-error|socket-closed|server-error)$/.test(t))return; /* lost the server: 'disconnected' reconnects */
     if(v.phase==='lobby'&&!(v.conn&&v.conn.open))vsFail(vsErr(t))})}
+function vsRelink(v,ms){clearTimeout(v.rl);v.rl=setTimeout(()=>{const p=v.peer;if(V===v&&p&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},ms)}
+/* coming back to the browser, or back online: reconnect now rather than at the next retry */
+const vsWake=()=>{if(V&&V.role==='host'&&!document.hidden)vsRelink(V,0)};
+document.addEventListener('visibilitychange',vsWake);addEventListener('online',vsWake);
 
 function vsJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==5){vsCard('menu','A game code is 5 letters and numbers.',true);return}

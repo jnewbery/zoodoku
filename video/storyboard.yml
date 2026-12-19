@@ -1,0 +1,18 @@
+# shot-scraper video storyboard for the 2-player demo. Run video/record.sh rather than this directly:
+# it runs from the repo root (so the server below serves both docs/ and video/) and trims the result.
+output: video/raw.webm
+server: python3 -m http.server 8765
+url: http://localhost:8765/video/stage.html
+viewport:
+  width: 1280
+  height: 800
+cursor: false
+scenes:
+- name: Player 1 hosts, Player 2 joins
+  do:
+  - js: "setup()"
+  - wait_for: "#ready"
+- name: The race
+  do:
+  - js: "play()"
+  - wait_for: "#done"

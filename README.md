@@ -28,3 +28,9 @@ Then open http://localhost:8000. To try 2-player, open it in two browser windows
 `server/` holds a small Cloudflare Worker that lets 2-player games connect across networks (for example Wi-Fi to
 mobile data) by handing out logins for Cloudflare's relay. It isn't part of the site. See
 [server/README.md](server/README.md) for setup.
+
+## Demo video
+
+`video/record.sh` records a short 2-player game, both players side by side, using
+[shot-scraper](https://shot-scraper.datasette.io/)'s `video` command. It needs `uv` and `ffmpeg`, and writes
+`zoodoku-divorce-ad.mp4` (video files are gitignored).

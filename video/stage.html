@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ZooDoku 2-player</title>
+<style>
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 90% at 50% 40%,#1f3a29,#0c1811);color:#f5efd9;font:600 16px/1.3 ui-rounded,'SF Pro Rounded',system-ui,sans-serif;overflow:hidden}
+#wrap{display:flex;justify-content:center;align-items:flex-start;gap:70px;padding-top:10px}
+.p{display:flex;flex-direction:column;align-items:center;gap:6px}
+.p h2{margin:0;font-size:20px;letter-spacing:.04em}
+.p h2 i{font-style:normal;display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.phone{position:relative;width:380px;height:720px;border-radius:34px;padding:10px;background:#050a07;box-shadow:0 0 0 2px #2f4a37,0 20px 50px rgba(0,0,0,.5)}
+iframe{display:block;width:380px;height:720px;border:0;border-radius:26px;background:#dfeac6}
+.mid{align-self:center;font-size:44px;font-weight:800;opacity:.35;margin-top:-40px}
+.tap{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.25);pointer-events:none;animation:tap .5s ease-out forwards;z-index:9}
+@keyframes tap{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
+</style>
+</head>
+<body>
+<!-- Stage for recording the 2-player demo: two copies of the game side by side, host on the left and
+     guest on the right, connected over the real 2-player link. setup() and play() are run by
+     video/storyboard.yml; see video/record.sh. -->
+<div id="wrap">
+  <div class="p"><h2><i style="background:#63c574"></i>Player 1</h2><div class="phone" id="f1"><iframe id="p1" src="../docs/"></iframe></div></div>
+  <div class="mid">vs</div>
+  <div class="p"><h2><i style="background:#ff8f5e"></i>Player 2</h2><div class="phone" id="f2"><iframe id="p2" src="about:blank"></iframe></div></div>
+</div>
+<script>
+const A=document.getElementById('p1'),B=document.getElementById('p2');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(f,ms=40000){const t=Date.now();for(;;){try{if(f())return}catch(e){}if(Date.now()-t>ms)throw new Error('timed out: '+f);await sleep(80)}}
+const W=F=>F.contentWindow,D=F=>F.contentDocument,$$=(F,id)=>D(F).getElementById(id);
+const vs=F=>W(F).zoodoku&&W(F).zoodoku.vs();
+
+/* the guest is sent the puzzle (regions + solution) over the data channel; its handler checks
+   Array.isArray(p.sol), so watch for a 0/1 array of n*n with n ones */
+function hook(F){const w=W(F),orig=w.Array.isArray;w.__sol=null;
+  w.Array.isArray=function(x){if(x&&typeof x.length==='number'&&x.length>=64&&x.length<=121){let s=0,ok=true;
+      for(let k=0;k<x.length;k++){const v=x[k];if(v!==0&&v!==1){ok=false;break}s+=v}
+      if(ok&&s*s===x.length)w.__sol=Array.from(x)}return orig.call(this,x)}}
+
+/* tile centres inside a 380x720 frame, calibrated from a screenshot: centres of the four corner tiles */
+const CAL={tl:[39,185],tr:[341,185],bl:[34,490],br:[345,490]};
+function xy(i,n){const r=(i/n)|0,c=i%n,u=c/(n-1),v=r/(n-1),L=(a,b,t)=>a+(b-a)*t;
+  const top=[L(CAL.tl[0],CAL.tr[0],u),CAL.tl[1]],bot=[L(CAL.bl[0],CAL.br[0],u),CAL.bl[1]];
+  return [L(top[0],bot[0],v),L(top[1],bot[1],v)]}
+function ripple(F,x,y){const d=document.createElement('div');d.className='tap';d.style.left=(x+10)+'px';d.style.top=(y+10)+'px';F.parentNode.appendChild(d);setTimeout(()=>d.remove(),600)}
+function pe(F,type,x,y){const w=W(F),c=$$(F,'c');c.dispatchEvent(new w.PointerEvent(type,{clientX:x,clientY:y,bubbles:true,cancelable:true,pointerId:7,pointerType:'touch',isPrimary:true}))}
+async function tap(F,i,n,dbl){const [x,y]=xy(i,n);ripple(F,x,y);pe(F,'pointerdown',x,y);await sleep(50);pe(F,'pointerup',x,y);
+  if(dbl){await sleep(110);ripple(F,x,y);pe(F,'pointerdown',x,y);await sleep(50);pe(F,'pointerup',x,y)}}
+function flag(id){const d=document.createElement('div');d.id=id;d.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0';document.body.appendChild(d)}
+
+let n=9,sol=[],empty=[];
+async function setup(){
+  /* timings since page load (about the start of the video); shown with --log-console */
+  const T=m=>console.log('T '+(performance.now()/1000).toFixed(2)+' '+m);window.T=T;
+  await until(()=>W(A).zoodoku&&!$$(A,'help').hidden);await sleep(300);
+  $$(A,'bClose').click();await sleep(250);
+  $$(A,'vsEntry').click();await sleep(400);
+  $$(A,'vsCreate').click();
+  await until(()=>/^[A-Z0-9]{5}$/.test($$(A,'vsCodeOut').textContent));
+  const code=$$(A,'vsCodeOut').textContent;await sleep(500);T('join')
+  B.onload=()=>hook(B);B.src='../docs/#vs-'+code;
+  await until(()=>vs(A).phase==='play'&&vs(B).phase==='play'&&W(B).__sol);
+  sol=[];empty=[];W(B).__sol.forEach((v,i)=>(v?sol:empty).push(i));n=Math.round(Math.sqrt(W(B).__sol.length));
+  T('play');flag('ready')}
+
+async function play(){
+  const pick=()=>empty.splice(Math.random()*empty.length|0,1)[0];
+  const S=[...sol].sort(()=>Math.random()-.5);
+  const moves=[ /* [player, 'find'|'mark'|'miss', ms to wait before] */
+    [B,'mark',300],[A,'find',400],[B,'find',600],[A,'miss',700]];
+  for(const [F,what,wait] of moves){await sleep(wait);
+    if(what==='find')await tap(F,S.shift(),n,true);
+    else await tap(F,pick(),n,what==='miss');if(what==='miss')window.T('miss')}
+  await until(()=>vs(A).phase==='over'&&vs(B).phase==='over');
+  await until(()=>!$$(A,'ad').hidden&&!$$(B,'ad').hidden);
+  window.T('ads');await sleep(4500);flag('done')}
+window.setup=setup;window.play=play;
+</script>
+</body>
+</html>

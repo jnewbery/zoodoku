@@ -51,6 +51,18 @@ main{flex:1;min-height:0}
 #status.big{color:var(--ink);font:600 18px/1.25 var(--display)}
 footer .in{padding-block:4px 12px;display:flex;gap:8px}
 footer button{flex:1;min-width:0}
+/* the 2-player game-over "ad": a fake banner for a made-up divorce firm */
+#ad{position:relative;z-index:1;background:linear-gradient(#fff6c2,#ffe27a);color:#1d2a4d;border-top:3px solid #1d2a4d;animation:adIn .45s cubic-bezier(.2,1.3,.4,1)}
+#ad .in{display:flex;align-items:center;gap:12px;padding-block:9px}
+#ad .gavel{font-size:30px;line-height:1;flex:none}
+#ad .copy{flex:1;min-width:0}
+#ad strong{display:block;font:800 16px/1.15 Georgia,'Times New Roman',serif}
+#ad small{display:block;font:600 12px/1.3 var(--body);opacity:.8}
+#ad .cta{flex:none;background:#c8102e;border-color:#8a0b20;color:#fff;font-size:13px;padding:8px 10px 7px}
+#ad .tag{position:absolute;top:3px;right:6px;font:700 9px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+#ad .x{position:absolute;top:-13px;right:8px;width:24px;height:24px;padding:0;border-radius:50%;font-size:13px;line-height:1;background:#1d2a4d;border:0;color:#fff}
+@keyframes adIn{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){#ad{animation:none}}
 #help,#vs{position:fixed;inset:0;background:var(--veil);display:flex;padding:16px;z-index:5;overflow:auto;-webkit-user-select:text;user-select:text;box-sizing:border-box}
 .card{background:var(--panel);border:1.5px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:18px;max-width:420px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:11px;margin:auto}
 .card h2{font:600 22px/1.1 var(--display);margin:0}
@@ -96,6 +108,12 @@ body:not(.vs) #score,body:not(.vs) #bLeave,body:not(.vs) #bAgain{display:none}
   <button id="bHint" type="button">Hint</button><button id="bRestart" type="button">Restart</button>
   <button id="bNew" type="button">New</button><button id="bLeave" type="button">Leave</button><button id="bAgain" type="button" disabled>Rematch</button><button id="bHelp" type="button">Settings</button>
 </div></footer>
+<aside id="ad" hidden aria-label="Advertisement"><div class="in">
+  <span class="gavel" aria-hidden="true">&#9878;&#xFE0F;</span>
+  <div class="copy"><strong id="adHead">Lost to your other half?</strong><small id="adSub">Splitz &amp; Partners · Divorce lawyers · No win, no fee</small></div>
+  <button id="adCta" class="cta" type="button">Free consultation</button>
+  <span class="tag">Ad</span><button id="adX" class="x" type="button" aria-label="Close ad">&#x2715;</button>
+</div></aside>
 <div id="help" hidden><div class="card" role="dialog" aria-labelledby="helpT">
   <h2 id="helpT">Settings</h2>
   <button id="vsEntry" type="button">Race a friend · 2 players</button>
@@ -663,7 +681,7 @@ function vsHud(){const v=V;$('sMe').textContent=v.me;$('sThem').textContent=v.th
 function vsTeardown(){const v=V;if(!v)return;V=null;clearInterval(v.hb);clearTimeout(v.to);clearTimeout(v.rl);
   if(v.conn&&v.conn.open)try{v.conn.send({t:'bye'})}catch(e){}
   setTimeout(()=>{try{v.peer&&v.peer.destroy()}catch(e){}},250);
-  document.body.classList.remove('vs')}
+  document.body.classList.remove('vs');adHide()}
 function vsSingle(){vsClearHash();newGame(rndSeed(),store.tier===undefined?1:store.tier,true)}
 function vsFail(msg){const back=document.body.classList.contains('vs')||!S;vsTeardown();vsCard('menu',msg,true);if(back)vsSingle()}
 
@@ -721,7 +739,7 @@ function vsLost(){const v=V;if(!v)return;const c=v.conn;v.conn=null;try{c&&c.clo
   if(v.phase!=='over')vsOver(null,'left');
   else{say(v.role==='host'?'Your friend left. They can rejoin with code '+v.code+'.':'Your friend’s game has closed. Tap Leave.',true);hud()}}
 
-function vsBegin(v){v.me=v.them=0;v.asked=false;v.pending.clear();document.body.classList.add('vs');$('vs').hidden=true;$('help').hidden=true;hud()}
+function vsBegin(v){adHide();v.me=v.them=0;v.asked=false;v.pending.clear();document.body.classList.add('vs');$('vs').hidden=true;$('help').hidden=true;hud()}
 
 /* host: design a board, send it, and start the countdown once the guest has built it */
 function vsRound(){const v=V;if(!v||v.role!=='host'||!(v.conn&&v.conn.open))return;
@@ -764,10 +782,26 @@ function vsOver(won,why){const v=V;if(!v)return;const was=v.phase;v.phase='over'
     :why==='miss'?(won?'Your friend double-tapped an empty tile. You win!':'Nothing there, so you’re out. Your friend wins.')
     :(won?'You win, '+v.me+'–'+v.them+'!':'Your friend wins, '+v.them+'–'+v.me+'.'),true);
   if(why!=='left'&&S){if(won){setTimeout(sfx.win,350);if(!reduce)burst()}else setTimeout(sfx.lose,why==='miss'?0:300);
+    adShow(won,why,v.round);
     /* then show where the rest were hiding */
     const round=v.round;setTimeout(()=>{if(V===v&&v.round===round&&v.phase==='over'&&S)for(let i=0;i<NN;i++)if(S.sol[i]&&!S.cats[i])putAnimal(i,true)},1600);
     track('versus_end',{role:v.role,level:TIERS[v.tier].id,result:won?'won':'lost',reason:why,score:v.me,rival_score:v.them,seconds:Math.round(S.elapsed)})}
   hud()}
+
+/* you say problem, I hear monetisation */
+/* headlines by result, then by how it ended (most | miss | last) */
+const NWNF='Splitz & Partners · Divorce lawyers · No win, no fee';
+const AD={won:{most:[['Beat your partner again?','They’ll remember this. Splitz & Partners will too.'],['Gloating at the dinner table?',NWNF]],
+    miss:[['Won on a technicality?','So will they, in court. Splitz & Partners.'],['Gloating at the dinner table?',NWNF]],
+    last:[['Took the last animal?','Take the house too. Splitz & Partners.']]},
+  lost:{most:[['Lost to your other half?',NWNF]],
+    miss:[['Double-tapped on nothing?','We can find you something: grounds. Splitz & Partners.'],['Lost to your other half?',NWNF]],
+    last:[['They found the last animal. Again.','You don’t have to live like this. Splitz & Partners.']]}};
+function adShow(won,why,round){const l=AD[won?'won':'lost'][why]||AD[won?'won':'lost'].most,[h,sub]=l[Math.random()*l.length|0];
+  setTimeout(()=>{const v=V;if(!v||v.round!==round||v.phase!=='over')return;$('adHead').textContent=h;$('adSub').textContent=sub;$('ad').hidden=false},400)}
+function adHide(){$('ad').hidden=true}
+$('adX').onclick=adHide;
+$('adCta').onclick=()=>say('Splitz & Partners isn’t real. Try a rematch instead.',true);
 
 function vsOn(v,d){if(!d||typeof d!=='object')return;const host=v.role==='host',okI=x=>Number.isInteger(x)&&x>=0&&x<NN;
   switch(d.t){

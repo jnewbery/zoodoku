@@ -855,7 +855,9 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 window.zoodoku={vs:()=>V&&{role:V.role,phase:V.phase,me:V.me,them:V.them,code:V.code,round:V.round,relay:!!V.ice},show:ids=>ids.forEach((a,k)=>{const t=tiles[(1+2*((k/3)|0))*N+1+2*(k%3)],c=makeAnimal(a);c.userData.age=9;t.add(c);t.userData.cat=c}),n:()=>N,audio:()=>ac?ac.state:'none',rms:(a,raw)=>{const run=hp=>{const c=new OfflineAudioContext(1,44100*2,44100),g=c.createGain();g.gain.value=LOUD[a];let out=g;if(hp){const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=350;g.connect(f);out=f}out.connect(c.destination);for(const o of VOICES[a])note(c,g,0,o);return c.startRendering().then(b=>b.getChannelData(0))};
   const r=d=>{let q=0;for(const x of d)q+=x*x;return Math.sqrt(q/d.length)};return Promise.all([run(0),run(1)]).then(z=>{let p=0;for(const x of z[0])p=Math.max(p,Math.abs(x));return raw?Array.from(z[0].filter((x,i)=>i%2===0)).map(x=>+x.toFixed(4)):[+r(z[0]).toFixed(3),+p.toFixed(2),+(r(z[1])/r(z[0])).toFixed(2)]})},state:()=>S,xy:i=>{const v=new THREE.Vector3((i%N)-(N-1)/2,tiles[i].userData.h,((i/N)|0)-(N-1)/2).project(camera),b=canvas.getBoundingClientRect();return[b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]}};
 /* --- boot --- */
-function start(data){const h=parseHash(),j=vsHash();
+// A home-screen icon keeps the address it was added from, puzzle number included, so ignore that number there or every launch is the same puzzle
+const homeScreen=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function start(data){const h=homeScreen()?null:parseHash(),j=vsHash();
   if(j){loading('Joining a 2-player game…','Game code '+j);vsJoin(j);return}
   if(data&&data.seed)newGame(data.seed,data.tier,data.nt,data);
   else if(h)newGame(h.seed,h.tier,h.nt);
